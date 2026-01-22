@@ -19,6 +19,7 @@ class ProjectMember extends Model
         'member_type',
         'member_id',
         'status',
+        'is_admin',
         'joined_at',
         'left_at',
         'invited_by_type',
@@ -28,6 +29,7 @@ class ProjectMember extends Model
 
     protected $casts = [
         'status' => ProjectMemberStatus::class,
+        'is_admin' => 'boolean',
         'joined_at' => 'datetime',
         'left_at' => 'datetime',
         'permissions' => 'array',
@@ -118,6 +120,11 @@ class ProjectMember extends Model
     public function isLeft(): bool
     {
         return $this->status === ProjectMemberStatus::LEFT;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->is_admin === true;
     }
 
     public function addPermission(string $permission): bool

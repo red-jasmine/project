@@ -42,8 +42,8 @@ class ProjectRepository extends Repository implements ProjectRepositoryInterface
 
     public function findRoles(string $projectId): Collection
     {
-        return ProjectRole::where('project_id', $projectId)
-            ->orderBy('sort')
+        return ProjectRole::where('team_type', Project::class)
+            ->where('team_id', $projectId)
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -59,8 +59,9 @@ class ProjectRepository extends Repository implements ProjectRepositoryInterface
 
     public function findRoleByProjectAndCode(string $projectId, string $code): ?ProjectRole
     {
-        return ProjectRole::where('project_id', $projectId)
-            ->where('code', $code)
+        return ProjectRole::where('team_type', Project::class)
+            ->where('team_id', $projectId)
+            ->where('name', $code)
             ->first();
     }
 
@@ -109,8 +110,8 @@ class ProjectRepository extends Repository implements ProjectRepositoryInterface
 
     public function getRolesCount(string $projectId): int
     {
-        return ProjectRole::where('project_id', $projectId)
-            ->where('status', 'active')
+        return ProjectRole::where('team_type', Project::class)
+            ->where('team_id', $projectId)
             ->count();
     }
 

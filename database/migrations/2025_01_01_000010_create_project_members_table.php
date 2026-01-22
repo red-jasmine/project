@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string('member_type', 32); // 多态关联：成员类型
             $table->string('member_id', 64); // 多态关联：成员ID
             $table->string('status', 32)->default(ProjectMemberStatus::PENDING->value);
+            $table->boolean('is_admin')->default(false)->comment('是否为管理员');
             $table->timestamp('joined_at')->nullable();
             $table->timestamp('left_at')->nullable();
             $table->operator();

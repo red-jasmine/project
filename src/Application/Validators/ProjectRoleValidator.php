@@ -38,20 +38,9 @@ class ProjectRoleValidator
             $errors['name'] = ['角色名称长度不能超过255个字符'];
         }
 
-        // 验证角色代码
-        if (empty($data['code'])) {
-            $errors['code'] = ['角色代码不能为空'];
-        } elseif (strlen($data['code']) > 100) {
-            $errors['code'] = ['角色代码长度不能超过100个字符'];
-        } elseif (!$this->isValidCode($data['code'])) {
-            $errors['code'] = ['角色代码格式不正确，只能包含字母、数字和下划线'];
-        } elseif ($this->service->roleRepository->codeExists($data['project_id'], $data['code'])) {
-            $errors['code'] = ['角色代码已存在'];
-        }
-
-        // 验证权限数组
-        if (!empty($data['permissions']) && !is_array($data['permissions'])) {
-            $errors['permissions'] = ['权限必须是数组格式'];
+        // 验证角色名称唯一性（在同一项目内）
+        if ($this->service->roleRepository->codeExists($data['project_id'], $data['name'])) {
+            $errors['name'] = ['该角色名称已存在'];
         }
 
         return $errors;
@@ -82,30 +71,14 @@ class ProjectRoleValidator
             $errors['permission'] = ['没有权限编辑角色'];
         }
 
-        // 验证系统角色
-        if ($role->is_system) {
-            $errors['system_role'] = ['系统角色不能编辑'];
-        }
-
         // 验证角色名称
         if (!empty($data['name']) && strlen($data['name']) > 255) {
             $errors['name'] = ['角色名称长度不能超过255个字符'];
         }
 
-        // 验证角色代码
-        if (!empty($data['code'])) {
-            if (strlen($data['code']) > 100) {
-                $errors['code'] = ['角色代码长度不能超过100个字符'];
-            } elseif (!$this->isValidCode($data['code'])) {
-                $errors['code'] = ['角色代码格式不正确，只能包含字母、数字和下划线'];
-            } elseif ($this->service->roleRepository->codeExists($data['project_id'], $data['code'], $data['id'])) {
-                $errors['code'] = ['角色代码已存在'];
-            }
-        }
-
-        // 验证权限数组
-        if (!empty($data['permissions']) && !is_array($data['permissions'])) {
-            $errors['permissions'] = ['权限必须是数组格式'];
+        // 验证角色名称唯一性（在同一项目内，排除当前角色）
+        if (!empty($data['name']) && $this->service->roleRepository->codeExists($role->project_id, $data['name'], $data['id'])) {
+            $errors['name'] = ['该角色名称已存在'];
         }
 
         return $errors;
@@ -135,11 +108,6 @@ class ProjectRoleValidator
             $errors['permission'] = ['没有权限删除角色'];
         }
 
-        // 验证系统角色
-        if ($role->is_system) {
-            $errors['system_role'] = ['系统角色不能删除'];
-        }
-
         // 验证角色是否被使用
         $memberCount = $this->service->memberRepository->findMembersByProject($role->project_id)
             ->where('role_id', $role->id)
@@ -151,11 +119,4 @@ class ProjectRoleValidator
         return $errors;
     }
 
-    /**
-     * 验证角色代码格式
-     */
-    protected function isValidCode(string $code): bool
-    {
-        return preg_match('/^[a-zA-Z0-9_]+$/', $code);
-    }
 }

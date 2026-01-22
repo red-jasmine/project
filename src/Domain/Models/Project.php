@@ -56,7 +56,8 @@ class Project extends Model implements OperatorInterface, OwnerInterface
 
     public function roles() : HasMany
     {
-        return $this->hasMany(ProjectRole::class);
+        return $this->hasMany(ProjectRole::class, 'team_id', 'id')
+            ->where('team_type', self::class);
     }
 
     public function group() : BelongsTo

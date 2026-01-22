@@ -30,36 +30,38 @@ class ProjectRoleInitializer
      */
     protected function createSystemRole(Project $project, array $roleConfig): ProjectRole
     {
-        $role = new ProjectRole([
+        $role = ProjectRole::create([
             'project_id' => $project->id,
             'name' => $roleConfig['name'],
-            'code' => $roleConfig['code'],
-            'description' => $roleConfig['description'],
-            'is_system' => true,
-            'permissions' => $roleConfig['permissions'] ?? [],
-            'sort' => 0,
-            'status' => 'active',
+            'guard_name' => $roleConfig['guard_name'] ?? config('permission.default_guard_name', 'web'),
         ]);
 
-        return $this->roleRepository->store($role);
+        // 如果配置中有权限，则分配权限
+        if (isset($roleConfig['permissions']) && is_array($roleConfig['permissions'])) {
+            $role->syncPermissions($roleConfig['permissions']);
+        }
+
+        return $role;
     }
 
     /**
-     * 检查项目是否有系统角色
+     * 检查项目是否有系统角色（通过名称前缀判断）
      */
     public function hasSystemRoles(Project $project): bool
     {
+        $systemRoleNames = array_column(config('project.system_roles', []), 'name');
         return $this->roleRepository->findRolesByProject($project->id)
-            ->where('is_system', true)
+            ->whereIn('name', $systemRoleNames)
             ->isNotEmpty();
     }
 
     /**
-     * 获取项目的系统角色
+     * 获取项目的系统角色（通过名称前缀判断）
      */
     public function getSystemRoles(Project $project): \Illuminate\Database\Eloquent\Collection
     {
+        $systemRoleNames = array_column(config('project.system_roles', []), 'name');
         return $this->roleRepository->findRolesByProject($project->id)
-            ->where('is_system', true);
+            ->whereIn('name', $systemRoleNames);
     }
 }

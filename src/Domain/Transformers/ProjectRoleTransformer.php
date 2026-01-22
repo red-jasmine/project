@@ -17,14 +17,10 @@ class ProjectRoleTransformer implements TransformerInterface
         }
 
         if ($data instanceof ProjectRoleData) {
+            $model->setProjectIdAttribute($data->projectId);
             $model->fill([
-                'project_id'  => $data->projectId,
-                'name'        => $data->name,
-                'code'        => $data->code,
-                'description' => $data->description,
-                'is_system'   => $data->isSystem,
-                'sort'        => $data->sort,
-                'status'      => $data->status,
+                'name'       => $data->name,
+                'guard_name' => $data->guardName ?? config('permission.default_guard_name', 'web'),
             ]);
         } elseif (is_array($data)) {
             $model->fill($data);

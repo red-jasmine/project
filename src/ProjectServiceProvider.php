@@ -2,8 +2,10 @@
 
 namespace RedJasmine\Project;
 
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use RedJasmine\Project\Domain\Contracts\ProjectPermissionProviderInterface;
+use RedJasmine\Project\Domain\Models\Project;
 use RedJasmine\Project\Domain\Repositories\ProjectGroupRepositoryInterface;
 use RedJasmine\Project\Domain\Repositories\ProjectMemberRepositoryInterface;
 use RedJasmine\Project\Domain\Repositories\ProjectRepositoryInterface;
@@ -35,6 +37,8 @@ class ProjectServiceProvider extends ServiceProvider
 
         // 注册事件服务提供者
         $this->app->register(ProjectEventServiceProvider::class);
+
+
     }
 
     /**
@@ -62,5 +66,12 @@ class ProjectServiceProvider extends ServiceProvider
 
         // 加载语言文件
         $this->loadTranslationsFrom(__DIR__ . '/../resources/lang', 'project');
+
+
+
+        Relation::morphMap([
+            'Project'=>Project::class,
+
+        ]);
     }
 }
